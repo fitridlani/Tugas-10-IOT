@@ -1,0 +1,305 @@
+[
+    {
+        "id": "pm_tab",
+        "type": "tab",
+        "label": "Proyek Mini - Relay dan Suhu",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "pm_broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "NodeRED-ProyekMini",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": ""
+    },
+    {
+        "id": "pm_ui_tab",
+        "type": "ui_tab",
+        "name": "IoT Dashboard",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "pm_grp_mon",
+        "type": "ui_group",
+        "name": "Monitoring",
+        "tab": "pm_ui_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "pm_grp_ctrl",
+        "type": "ui_group",
+        "name": "Kontrol",
+        "tab": "pm_ui_tab",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "pm_in_suhu",
+        "type": "mqtt in",
+        "z": "pm_tab",
+        "x": 160,
+        "y": 100,
+        "wires": [
+            [
+                "pm_fn_suhu"
+            ]
+        ],
+        "name": "Suhu (mqtt in)",
+        "topic": "iot/2410020053/sensor/suhu",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "pm_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0
+    },
+    {
+        "id": "pm_fn_suhu",
+        "type": "function",
+        "z": "pm_tab",
+        "x": 370,
+        "y": 100,
+        "wires": [
+            [
+                "pm_gauge"
+            ]
+        ],
+        "name": "Parse Float",
+        "func": "let suhu = Number(msg.payload);\nif (!Number.isFinite(suhu)) {\n    node.warn('Data suhu tidak valid: ' + msg.payload);\n    return null;\n}\nmsg.payload = suhu;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": []
+    },
+    {
+        "id": "pm_gauge",
+        "type": "ui_gauge",
+        "z": "pm_tab",
+        "x": 590,
+        "y": 100,
+        "wires": [],
+        "name": "Gauge Suhu",
+        "group": "pm_grp_mon",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Suhu (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "25",
+        "seg2": "35",
+        "diff": false,
+        "className": ""
+    },
+    {
+        "id": "pm_switch",
+        "type": "ui_switch",
+        "z": "pm_tab",
+        "x": 160,
+        "y": 220,
+        "wires": [
+            [
+                "pm_out_relay"
+            ]
+        ],
+        "name": "Switch Relay",
+        "label": "Relay (GPIO 26)",
+        "tooltip": "ON / OFF",
+        "group": "pm_grp_ctrl",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "decouple": "false",
+        "topic": "iot/2410020053/aktuator/relay",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": true,
+        "className": ""
+    },
+    {
+        "id": "pm_out_relay",
+        "type": "mqtt out",
+        "z": "pm_tab",
+        "x": 400,
+        "y": 220,
+        "wires": [],
+        "name": "Kirim Relay",
+        "topic": "iot/2410020053/aktuator/relay",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "pm_broker"
+    },
+    {
+        "id": "pm_slider",
+        "type": "ui_slider",
+        "z": "pm_tab",
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "pm_out_pwm"
+            ]
+        ],
+        "name": "Slider PWM",
+        "label": "PWM LED (GPIO 2)",
+        "tooltip": "",
+        "group": "pm_grp_ctrl",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "outs": "all",
+        "topic": "iot/2410020053/aktuator/pwm",
+        "topicType": "str",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "className": ""
+    },
+    {
+        "id": "pm_out_pwm",
+        "type": "mqtt out",
+        "z": "pm_tab",
+        "x": 400,
+        "y": 300,
+        "wires": [],
+        "name": "Kirim PWM",
+        "topic": "iot/2410020053/aktuator/pwm",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "pm_broker"
+    },
+    {
+        "id": "pm_in_status",
+        "type": "mqtt in",
+        "z": "pm_tab",
+        "x": 170,
+        "y": 380,
+        "wires": [
+            [
+                "pm_text"
+            ]
+        ],
+        "name": "Status Relay",
+        "topic": "iot/2410020053/status/relay",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "pm_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0
+    },
+    {
+        "id": "pm_text",
+        "type": "ui_text",
+        "z": "pm_tab",
+        "x": 400,
+        "y": 380,
+        "wires": [],
+        "group": "pm_grp_ctrl",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Status Relay",
+        "label": "Status Relay",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": ""
+    },
+    {
+        "id": "pm_in_pwm",
+        "type": "mqtt in",
+        "z": "pm_tab",
+        "name": "Status PWM",
+        "topic": "iot/2410020053/status/pwm",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "pm_broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 460,
+        "wires": [
+            [
+                "pm_text_pwm"
+            ]
+        ]
+    },
+    {
+        "id": "pm_text_pwm",
+        "type": "ui_text",
+        "z": "pm_tab",
+        "group": "pm_grp_ctrl",
+        "order": 4,
+        "width": 6,
+        "height": 1,
+        "name": "Nilai PWM",
+        "label": "Nilai PWM",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 400,
+        "y": 460,
+        "wires": []
+    }
+]
